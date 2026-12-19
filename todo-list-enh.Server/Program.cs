@@ -5,7 +5,6 @@ using Microsoft.OpenApi.Models;
 using System;
 using System.Text;
 using todo_list_enh.Server.Data;
-using todo_list_enh.Server.Mapping;
 using todo_list_enh.Server.Middleware;
 using todo_list_enh.Server.Models.Domain;
 using todo_list_enh.Server.Repositories.Implementations;
@@ -89,12 +88,6 @@ builder.Services.AddScoped<IActivityRepository<Week, WeekTask, WeekGoal>, Activi
 builder.Services.AddScoped<IActivityRepository<Day, DailyTask, DailyGoal>, ActivityRepository<Day, DailyTask, DailyGoal>>();
 builder.Services.AddScoped<IActivityService<Week, WeekTask, WeekGoal>, ActivityService<Week, WeekTask, WeekGoal>>();
 //builder.Services.AddScoped<IActivityService<Day, DailyTask>, ActivityService<Day, DailyTask>>();
-
-//Adding automappers
-builder.Services.AddAutoMapper(typeof(UserMapper));
-builder.Services.AddAutoMapper(typeof(JournalMapper));
-builder.Services.AddAutoMapper(typeof(JournalRecordMapper));
-builder.Services.AddAutoMapper(typeof(ActivityMapper));
 
 //Add JWT settings
 var jwtSettings = builder.Configuration.GetSection("JwtSettings");

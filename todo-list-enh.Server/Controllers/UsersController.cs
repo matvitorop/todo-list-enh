@@ -1,7 +1,6 @@
 ﻿using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
-using AutoMapper;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -22,16 +21,14 @@ namespace todo_list_enh.Server.Controllers
     {
         private readonly ILogger<UsersController> _logger;
         private readonly IUserRepository userRepository;
-        private readonly IMapper mapper;
         private readonly TokenGenerator _token;
 
         private readonly IUserService _userService;
 
-        public UsersController(ILogger<UsersController> logger, IUserRepository userRepository, IMapper mapper, TokenGenerator token, IUserService userService)
+        public UsersController(ILogger<UsersController> logger, IUserRepository userRepository, TokenGenerator token, IUserService userService)
         {
             this._logger = logger;
             this.userRepository = userRepository;
-            this.mapper = mapper;
             this._token = token;
             this._userService = userService;
         }

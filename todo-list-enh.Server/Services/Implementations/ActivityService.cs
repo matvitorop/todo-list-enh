@@ -1,4 +1,4 @@
-﻿using AutoMapper;
+﻿using todo_list_enh.Server.Mapping;
 using Microsoft.EntityFrameworkCore;
 using System.Diagnostics;
 using todo_list_enh.Server.Data;
@@ -18,21 +18,19 @@ namespace todo_list_enh.Server.Services.Implementations
     where TGoal : class
     {
         private readonly ETLDbContext _context;
-        private readonly IMapper _mapper;
         private readonly IGoalRepository _goals;
         private readonly ITaskRepository _tasks;
 
-        public ActivityService(ETLDbContext context, IMapper mapper, ITaskRepository taskRepository, IGoalRepository goalRepository)
+        public ActivityService(ETLDbContext context, ITaskRepository taskRepository, IGoalRepository goalRepository)
         {
             _context = context;
-            _mapper = mapper;
             this._tasks = taskRepository;
             this._goals = goalRepository;
         }
 
         public async Task<bool> AddActivity(AddActivityDTO dto)
         {
-            var activity = _mapper.Map<TActivity>(dto);
+            var activity = dto.ToActivity<TActivity>();
 
             await _context.Set<TActivity>().AddAsync(activity);
             await _context.SaveChangesAsync();
@@ -57,7 +55,7 @@ namespace todo_list_enh.Server.Services.Implementations
                 return false;
             }
 
-            var newTask = _mapper.Map<Models.Domain.Task>(task);
+            var newTask = task.ToEntity();
             await _tasks.AddAsync(newTask);
 
             var newActivityTask = Activator.CreateInstance<TTask>();
@@ -83,7 +81,7 @@ namespace todo_list_enh.Server.Services.Implementations
             //    return false;
             //}
 
-            var newGoal = _mapper.Map<Goal>(goal);
+            var newGoal = goal.ToEntity();
             await _goals.AddAsync(newGoal);
 
             var newActivityGoal = Activator.CreateInstance<TGoal>();

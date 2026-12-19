@@ -1,16 +1,22 @@
-﻿using AutoMapper;
-using todo_list_enh.Server.Models.Domain;
-using todo_list_enh.Server.Models.DTO.Journal;
+﻿using todo_list_enh.Server.Models.Domain;
 using todo_list_enh.Server.Models.DTO.JournalRecord;
 
 namespace todo_list_enh.Server.Mapping
 {
-    public class JournalRecordMapper : Profile
+    public static class JournalRecordMapper
     {
-        public JournalRecordMapper()
+        public static JournalRecordDTO ToDto(this JournalRecord record) => new()
         {
-            CreateMap<JournalRecord, JournalRecordDTO>();
-            CreateMap<AddJournalRecordDTO, JournalRecord>();
-        }
+            Id = record.Id,
+            JournalId = record.JournalId,
+            Content = record.Content,
+            RecordDate = record.RecordDate
+        };
+
+        public static JournalRecord ToEntity(this AddJournalRecordDTO dto) => new()
+        {
+            JournalId = dto.JournalId,
+            Content = dto.Content
+        };
     }
 }

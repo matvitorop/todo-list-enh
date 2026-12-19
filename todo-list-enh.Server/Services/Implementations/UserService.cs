@@ -1,4 +1,4 @@
-﻿using AutoMapper;
+﻿using todo_list_enh.Server.Mapping;
 using System.Security.Cryptography;
 using System.Text;
 using todo_list_enh.Server.Models.Domain;
@@ -11,20 +11,18 @@ namespace todo_list_enh.Server.Services.Implementations
     public class UserService : IUserService
     {
         private readonly IUserRepository _userRepository;
-        private readonly IMapper _mapper;
         private readonly TokenGenerator _tokenGenerator;
 
-        public UserService(IUserRepository userRepository, IMapper mapper, TokenGenerator tokenGenerator)
+        public UserService(IUserRepository userRepository, TokenGenerator tokenGenerator)
         {
             _userRepository = userRepository;
-            _mapper = mapper;
             _tokenGenerator = tokenGenerator;
         }
 
         public async Task<UserDTO?> GetUserByIdAsync(int id)
         {
             var user = await _userRepository.GetByIdAsync(id);
-            return user == null ? null : _mapper.Map<UserDTO>(user);
+            return user == null ? null : user.ToDto();
         }
 
         public async Task<(string Token, UserDTO User)?> RegisterAsync(AddUserDTO userDTO)
@@ -35,13 +33,13 @@ namespace todo_list_enh.Server.Services.Implementations
                 return null;
             }
 
-            var user = _mapper.Map<User>(userDTO);
+            var user = userDTO.ToEntity();
             user.Password = _userRepository.HashPassword(userDTO.Password);
 
             await _userRepository.AddAsync(user);
             
             var token = _tokenGenerator.GenerateJwtToken(user);
-            var userDTOResult = _mapper.Map<UserDTO>(user);
+            var userDTOResult = user.ToDto();
 
             return (token, userDTOResult);
         }
@@ -56,7 +54,7 @@ namespace todo_list_enh.Server.Services.Implementations
             }
 
             var token = _tokenGenerator.GenerateJwtToken(user);
-            var userDto = _mapper.Map<UserDTO>(user);
+            var userDto = user.ToDto();
             return (token, userDto);
         }
     }
