@@ -1,5 +1,4 @@
-﻿using AutoMapper;
-using Microsoft.AspNetCore.Http;
+﻿using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using todo_list_enh.Server.Repositories.Interfaces;
 using todo_list_enh.Server.Services.Interfaces;

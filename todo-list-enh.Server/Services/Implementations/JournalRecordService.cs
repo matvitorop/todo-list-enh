@@ -1,4 +1,4 @@
-﻿using AutoMapper;
+﻿using todo_list_enh.Server.Mapping;
 using todo_list_enh.Server.Models.Domain;
 using todo_list_enh.Server.Models.DTO.JournalRecord;
 using todo_list_enh.Server.Repositories.Interfaces;
@@ -10,16 +10,13 @@ namespace todo_list_enh.Server.Services.Implementations
     {
         private readonly IJournalRecordRepository _journalRecordRepository;
         private readonly IJournalRepository _journalRepository;
-        private readonly IMapper _mapper;
 
         public JournalRecordService(
             IJournalRecordRepository journalRecordRepository,
-            IJournalRepository journalRepository,
-            IMapper mapper)
+            IJournalRepository journalRepository)
         {
             _journalRecordRepository = journalRecordRepository;
             _journalRepository = journalRepository;
-            _mapper = mapper;
         }
 
         public async Task<IEnumerable<JournalRecordDTO>> GetRecordsByJournalAsync(int journalId, int userId)
@@ -29,7 +26,7 @@ namespace todo_list_enh.Server.Services.Implementations
                 throw new UnauthorizedAccessException("Access denied.");
 
             var records = await _journalRecordRepository.GetRecordsByJournalIdAsync(journalId);
-            return _mapper.Map<List<JournalRecordDTO>>(records);
+            return records.Select(r => r.ToDto()).ToList();
         }
 
         public async Task<JournalRecordDTO?> GetRecordDetailsAsync(int recordId, int userId)
@@ -41,7 +38,7 @@ namespace todo_list_enh.Server.Services.Implementations
             if (journal == null || journal.UserId != userId)
                 throw new UnauthorizedAccessException("Access denied.");
 
-            return _mapper.Map<JournalRecordDTO>(record);
+            return record.ToDto();
         }
 
         public async Task<JournalRecordDTO> AddRecordAsync(AddJournalRecordDTO recordDTO, int userId)
@@ -50,11 +47,11 @@ namespace todo_list_enh.Server.Services.Implementations
             if (journal == null || journal.UserId != userId)
                 throw new UnauthorizedAccessException("Access denied.");
 
-            var record = _mapper.Map<JournalRecord>(recordDTO);
+            var record = recordDTO.ToEntity();
             record.RecordDate = DateTime.UtcNow;
 
             await _journalRecordRepository.AddAsync(record);
-            return _mapper.Map<JournalRecordDTO>(record);
+            return record.ToDto();
         }
 
         public async Task<bool> DeleteRecordAsync(int recordId, int userId)
